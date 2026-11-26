@@ -17,6 +17,8 @@
 #   needs: [ids]             → run after these
 #   window: true             → runs in its own Terminal window (you watch / answer prompts)
 #   sudo: true               → may ask for the admin password → runs in its own window (set window: false to override)
+#   defaults: [[domain, key, bool|int|string, value, currentHost?], …] + restart: [Dock, …]
+#                            → check + `defaults write` generated (macOS preferences)
 #   setup: <tip>             → shown when the app is opened after install (and in --open)
 #   heavy: true              → unticked by default in the open-apps step
 #   emoji (one wide emoji, no ️ variation selector — those misalign in terminals), note, browser
@@ -463,6 +465,90 @@ items:
       osascript -e 'quit app "AltTab"' 2>/dev/null; sleep 1
       defaults write com.lwouis.alt-tab-macos holdShortcut '<dict><key>secureData</key><data>YnBsaXN0MDDUAQIDBAUGBwpYJHZlcnNpb25ZJGFyY2hpdmVyVCR0b3BYJG9iamVjdHMSAAGGoF8QD05TS2V5ZWRBcmNoaXZlctEICVRyb290gAGmCwwZGhscVSRudWxs1g0ODxAREhMUFRQXGF1tb2RpZmllckZsYWdzXxAbY2hhcmFjdGVyc0lnbm9yaW5nTW9kaWZpZXJzViRjbGFzc1pjaGFyYWN0ZXJzV2tleUNvZGVXdmVyc2lvboAEgACABYAAgAOAAlExEf//EgAQAADSHR4fIFokY2xhc3NuYW1lWCRjbGFzc2VzWlNSU2hvcnRjdXSiHyFYTlNPYmplY3QACAARABoAJAApADIANwBJAEwAUQBTAFoAYABtAHsAmQCgAKsAswC7AL0AvwDBAMMAxQDHAMkAzADRANYA4QDqAPUA+AAAAAAAAAIBAAAAAAAAACIAAAAAAAAAAAAAAAAAAAEB</data><key>string</key><string>⌘</string></dict>' && open -a AltTab
     note: Makes ⌘Tab open AltTab (hold ⌘, press Tab). macOS's own switcher can't be turned off — AltTab takes over once it has Accessibility.
+
+  - id: key-repeat
+    name: Fast key repeat
+    emoji: 🔁
+    section: macos
+    defaults:
+      - [NSGlobalDomain, KeyRepeat, int, 2]
+      - [NSGlobalDomain, InitialKeyRepeat, int, 15]
+    note: Fast repeat, short delay. Fully applies after logging out and back in.
+
+  - id: appearance-files
+    name: Auto dark mode + file extensions
+    emoji: 🌗
+    section: macos
+    defaults:
+      - [NSGlobalDomain, AppleInterfaceStyleSwitchesAutomatically, bool, true]
+      - [NSGlobalDomain, AppleShowAllExtensions, bool, true]
+    restart: [Finder]
+    note: Light/dark follows the time of day · Finder shows every file extension.
+
+  - id: swipe-back-off
+    name: Swipe back/forward off (all apps)
+    emoji: 🫳
+    section: macos
+    defaults:
+      - [NSGlobalDomain, AppleEnableSwipeNavigateWithScrolls, bool, false]
+    note: Two-finger swipe no longer navigates back/forward. Restart open apps to apply.
+
+  - id: dock
+    name: Dock & Mission Control
+    emoji: 🚢
+    section: macos
+    defaults:
+      - [com.apple.dock, autohide, bool, true]
+      - [com.apple.dock, orientation, string, left]
+      - [com.apple.dock, mru-spaces, bool, false]
+      - [com.apple.dock, expose-group-apps, bool, true]
+      - [com.apple.dock, wvous-br-corner, int, 1]
+      - [com.apple.dock, wvous-br-modifier, int, 0]
+    restart: [Dock]
+    note: Auto-hide · Dock on the left · don't rearrange Spaces · group windows by app · no Quick Note hot corner.
+
+  - id: separate-spaces-off
+    name: One Space across displays
+    emoji: 🌌
+    section: macos
+    defaults:
+      - [com.apple.spaces, spans-displays, bool, true]
+    note: Turns off "Displays have separate Spaces". Needs a logout to apply.
+
+  - id: finder
+    name: Finder
+    emoji: 📁
+    section: macos
+    defaults:
+      - [com.apple.finder, ShowPathbar, bool, true]
+      - [com.apple.finder, ShowStatusBar, bool, true]
+      - [com.apple.finder, FXDefaultSearchScope, string, SCcf]
+      - [com.apple.finder, ShowRemovableMediaOnDesktop, bool, false]
+      - [com.apple.finder, FXRemoveOldTrashItems, bool, true]
+    restart: [Finder]
+    note: Path bar + status bar · search the current folder · hide removable media on desktop · empty Trash after 30 days.
+
+  - id: window-tiling-off
+    name: macOS window tiling off
+    emoji: 🧱
+    section: macos
+    defaults:
+      - [com.apple.WindowManager, EnableTilingByEdgeDrag, bool, false]
+      - [com.apple.WindowManager, EnableTopTilingByEdgeDrag, bool, false]
+      - [com.apple.WindowManager, EnableTilingOptionAccelerator, bool, false]
+    note: No snapping when dragging windows to edges/top (Rectangle Pro handles tiling).
+
+  - id: menu-bar
+    name: Menu bar
+    emoji: 🕐
+    section: macos
+    defaults:
+      - [com.apple.menuextra.clock, ShowDate, int, 2]
+      - [com.apple.menuextra.clock, ShowDayOfWeek, bool, false]
+      - [com.apple.Siri, StatusMenuVisible, bool, false]
+      - [com.apple.controlcenter, Sound, int, 18, currentHost]
+    restart: [ControlCenter, SystemUIServer]
+    note: Clock without date/weekday · hide Siri icon · always show Sound.
 
   - id: chrome-swipe
     name: Chrome swipe-back off

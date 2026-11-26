@@ -148,3 +148,8 @@ test('.zshrc block puts pnpm global bin on PATH; zshrc needs pnpm', () => {
   assert.match(body, /export PATH="\$PNPM_HOME:\$PATH"/);
   assert.ok(config.items.find((x) => x.id === 'zshrc').needs.includes('pnpm'));
 });
+
+test('owner macOS preference groups exist as defaults items', () => {
+  for (const id of ['key-repeat', 'appearance-files', 'swipe-back-off', 'dock', 'separate-spaces-off', 'finder', 'window-tiling-off', 'menu-bar'])
+    { const i = config.items.find((x) => x.id === id); assert.ok(i, `missing ${id}`); assert.equal(i.section, 'macos', id); assert.ok(i.check && i.install, id); }
+});
