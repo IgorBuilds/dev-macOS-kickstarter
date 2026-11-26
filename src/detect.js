@@ -12,6 +12,7 @@ import { runShell as realRunShell } from './shell.js';
 export async function detectItem(item, deps) {
   const { state, env, runShell = realRunShell, exists = existsSync, timeoutMs = 10_000, builtinCheck } = deps;
   if (item.kind === 'links') {
+    if (item.app?.some((a) => exists(`/Applications/${a}`))) return { state: 'installed', via: 'app' };
     const confirmed = state.items[item.id]?.links ?? {};
     return item.links.every((l) => confirmed[l.url]) ? { state: 'confirmed', via: 'state' } : { state: 'unknown' };
   }

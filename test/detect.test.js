@@ -57,3 +57,9 @@ test('builtin items use injected builtinCheck', async () => {
   assert.deepEqual(await detectItem(z, { ...base, runShell: shellWith(1), builtinCheck: () => true }), { state: 'installed', via: 'check' });
   assert.deepEqual(await detectItem(z, { ...base, runShell: shellWith(0), builtinCheck: () => false }), { state: 'missing' });
 });
+
+test('links item with an app counts as installed when the app exists', async () => {
+  const i = expandItem({ id: 'omninotch', name: 'OmniNotch', section: 'apps', app: 'OmniNotch.app', links: [{ name: 'OmniNotch', url: 'https://omninotch.app/' }] });
+  assert.deepEqual(await detectItem(i, { ...base, exists: (p) => p === '/Applications/OmniNotch.app', runShell: shellWith(1) }), { state: 'installed', via: 'app' });
+  assert.deepEqual(await detectItem(i, { ...base, runShell: shellWith(1) }), { state: 'unknown' });
+});

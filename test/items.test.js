@@ -153,3 +153,14 @@ test('owner macOS preference groups exist as defaults items', () => {
   for (const id of ['key-repeat', 'appearance-files', 'swipe-back-off', 'dock', 'separate-spaces-off', 'finder', 'window-tiling-off', 'menu-bar'])
     { const i = config.items.find((x) => x.id === id); assert.ok(i, `missing ${id}`); assert.equal(i.section, 'macos', id); assert.ok(i.check && i.install, id); }
 });
+
+test('ArtCraft Launcher via cask; OmniNotch via its website (no cask)', () => {
+  const a = config.items.find((x) => x.id === 'artcraft-launcher');
+  assert.equal(a.install, 'brew install --cask artcraft-launcher');
+  assert.deepEqual(a.app, ['ArtCraft Launcher.app']);
+  const o = config.items.find((x) => x.id === 'omninotch');
+  assert.equal(o.kind, 'links');
+  assert.equal(o.section, 'apps');
+  assert.deepEqual(o.links.map((l) => l.url), ['https://omninotch.app/']);
+  assert.deepEqual(o.app, ['OmniNotch.app']);
+});

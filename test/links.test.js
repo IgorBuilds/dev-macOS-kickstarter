@@ -54,3 +54,15 @@ test('dry-run never opens, status planned, lists unconfirmed links', async () =>
   assert.equal(r.calls.length, 0);
   assert.deepEqual(res.opened, ['https://a', 'https://z']);
 });
+
+test('single-link item opens directly and asks a yes/no', async () => {
+  const one = expandItem({ id: 'omninotch', name: 'OmniNotch', section: 'apps', links: [{ name: 'OmniNotch', url: 'https://omninotch.app/' }] });
+  const r = recorder(), state = fresh();
+  const asked = [];
+  prompts.inject([true]);
+  const res = await runLinksItem(one, { state, prompts: async (q, o) => { asked.push(q.type); return prompts(q, o); }, open: r.open, dryRun: false });
+  assert.deepEqual(asked, ['confirm']);
+  assert.deepEqual(r.calls, [['https://omninotch.app/', null]]);
+  assert.equal(res.status, 'confirmed');
+  assert.ok(state.items.omninotch.links['https://omninotch.app/'].confirmedAt);
+});

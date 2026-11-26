@@ -216,6 +216,15 @@ items:
     note: Expo builds & submits. Installed with pnpm, so it survives `nvm use` switches.
 
   # ───────────────────────── 📦 Apps ─────────────────────────
+  - id: artcraft-launcher
+    name: ArtCraft Launcher
+    emoji: 🎨
+    section: apps
+    brew_cask: artcraft-launcher
+    app: ArtCraft Launcher.app
+    note: Installer/updater for the Craft app suite (getartcraft.com).
+    setup: Install the Craft apps you want from the launcher
+
   - id: alfred
     name: Alfred
     emoji: 🎩
@@ -323,6 +332,15 @@ items:
     app: Mic Drop.app
     note: Paid ($5) — menubar mic mute toggle with a hotkey.
     setup: Set the mute hotkey · allow Microphone
+
+  - id: omninotch
+    name: OmniNotch
+    emoji: 🔲
+    section: apps
+    app: OmniNotch.app
+    links:
+      - { name: OmniNotch, url: "https://omninotch.app/" }
+    note: No Homebrew cask — opens the download page; drag the app to /Applications.
 
   - id: onedrive
     name: OneDrive
