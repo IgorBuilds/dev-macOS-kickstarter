@@ -164,3 +164,18 @@ test('ArtCraft Launcher via cask; OmniNotch via its website (no cask)', () => {
   assert.deepEqual(o.links.map((l) => l.url), ['https://omninotch.app/']);
   assert.deepEqual(o.app, ['OmniNotch.app']);
 });
+
+test('Spotify, Calendr, WhatsApp, Telegram, Tailscale via official casks', () => {
+  const want = { spotify: ['spotify', 'Spotify.app'], calendr: ['calendr', 'Calendr.app'], whatsapp: ['whatsapp', 'WhatsApp.app'], telegram: ['telegram', 'Telegram.app'], tailscale: ['tailscale-app', 'Tailscale.app'] };
+  for (const [id, [cask, app]] of Object.entries(want)) {
+    const i = config.items.find((x) => x.id === id);
+    assert.ok(i, `missing ${id}`);
+    assert.equal(i.section, 'apps', id);
+    assert.equal(i.install, `brew install --cask ${cask}`, id);
+    assert.deepEqual(i.app, [app], id);
+  }
+  // .pkg installer → asks for the admin password → own window
+  const t = config.items.find((x) => x.id === 'tailscale');
+  assert.equal(t.sudo, true);
+  assert.equal(t.window, true);
+});

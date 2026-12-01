@@ -251,6 +251,15 @@ items:
     note: HTTP client.
     setup: Open your collections folder
 
+  - id: calendr
+    name: Calendr
+    emoji: 📅
+    section: apps
+    brew_cask: calendr
+    app: Calendr.app
+    note: Menu bar calendar with your events (github.com/pakerwreah/Calendr).
+    setup: Allow Calendar (and Reminders) access · turn on "Launch at login"
+
   - id: claude
     name: Claude (desktop)
     emoji: 🟠
@@ -379,6 +388,14 @@ items:
     note: Free trial / $10 — best window manager.
     setup: Grant Accessibility · activate your license
 
+  - id: spotify
+    name: Spotify
+    emoji: 🎵
+    section: apps
+    brew_cask: spotify
+    app: Spotify.app
+    setup: Sign in
+
   - id: sublime-text
     name: Sublime Text
     emoji: 🟧
@@ -386,6 +403,16 @@ items:
     brew_cask: sublime-text
     app: Sublime Text.app
     note: Fast text editor.
+
+  - id: tailscale
+    name: Tailscale
+    emoji: 🔐
+    section: apps
+    brew_cask: tailscale-app
+    app: Tailscale.app
+    sudo: true
+    note: Official standalone build (.pkg) — also installs the `tailscale` CLI.
+    setup: Allow the VPN configuration · sign in to your tailnet
 
   - id: teamviewer
     name: TeamViewer
@@ -396,6 +423,15 @@ items:
     sudo: true
     setup: Grant Accessibility + Screen Recording if others will control this Mac
 
+  - id: telegram
+    name: Telegram
+    emoji: 🛫
+    section: apps
+    brew_cask: telegram
+    app: Telegram.app
+    note: Native macOS client (same app as the App Store one).
+    setup: Sign in with your phone number
+
   - id: trackweight
     name: TrackWeight
     emoji: 📏
@@ -405,6 +441,14 @@ items:
     install: brew tap krishkrosh/apps && { brew trust --cask krishkrosh/apps/trackweight 2>/dev/null || true; } && brew install --cask krishkrosh/apps/trackweight --force
     app: TrackWeight.app
     note: Third-party tap (krishkrosh/apps).
+
+  - id: whatsapp
+    name: WhatsApp
+    emoji: 💬
+    section: apps
+    brew_cask: whatsapp
+    app: WhatsApp.app
+    setup: Link your phone (scan the QR code)
 
   - id: warp
     name: Warp
