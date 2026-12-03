@@ -160,6 +160,59 @@ items:
     brew: ffmpeg
     note: Big — pulls many codec libraries.
 
+  - id: orca
+    name: Orca
+    emoji: 🐋
+    section: dev
+    brew_tap: stablyai/orca
+    brew_cask: stablyai/orca/orca
+    app: Orca.app
+    note: Third-party tap (stablyai/orca).
+    setup: Sign in
+
+  - id: bruno
+    name: Bruno
+    emoji: 🐶
+    section: dev
+    brew_cask: bruno
+    app: Bruno.app
+    note: HTTP client.
+    setup: Open your collections folder
+
+  - id: dbeaver
+    name: DBeaver
+    emoji: 🦫
+    section: dev
+    brew_cask: dbeaver-community
+    app: DBeaver.app
+    setup: Add your database connections
+
+  - id: orbstack
+    name: OrbStack
+    emoji: 🟣
+    section: dev
+    brew_cask: orbstack
+    app: OrbStack.app
+    note: Fast, light Docker Desktop replacement (containers + Linux VMs). Pick one of Docker Desktop / OrbStack.
+    setup: Choose Docker / Linux · migrate from Docker Desktop if asked
+
+  - id: warp
+    name: Warp
+    emoji: ⚡
+    section: apps
+    brew_cask: warp
+    app: Warp.app
+    setup: Sign in · import your settings
+
+  - id: sublime-text
+    name: Sublime Text
+    emoji: 🟧
+    section: apps
+    brew_cask: sublime-text
+    app: Sublime Text.app
+    note: Fast text editor.
+
+
   # ───────────────────────── 📱 Mobile ─────────────────────────
   - id: android-studio
     name: Android Studio
@@ -222,15 +275,6 @@ items:
     app: AltTab.app
     setup: Grant Accessibility + Screen Recording (⌘Tab is set by the 'AltTab on ⌘Tab' item)
 
-  - id: bruno
-    name: Bruno
-    emoji: 🐶
-    section: apps
-    brew_cask: bruno
-    app: Bruno.app
-    note: HTTP client.
-    setup: Open your collections folder
-
   - id: claude
     name: Claude (desktop)
     emoji: 🟠
@@ -263,14 +307,6 @@ items:
     mas: 1024640650
     app: CotEditor.app
 
-  - id: dbeaver
-    name: DBeaver
-    emoji: 🦫
-    section: apps
-    brew_cask: dbeaver-community
-    app: DBeaver.app
-    setup: Add your database connections
-
   - id: disk-space-analyzer
     name: Disk Space Analyzer
     emoji: 💽
@@ -278,16 +314,6 @@ items:
     mas: 446243721
     app: Disk Inspector.app
     setup: Grant Full Disk Access if it asks
-
-  - id: docker-desktop
-    name: Docker Desktop
-    emoji: 🐳
-    section: apps
-    brew_cask: docker-desktop
-    app: Docker.app
-    sudo: true
-    setup: Accept the terms · Settings → Resources
-    heavy: true
 
   - id: google-chrome
     name: Google Chrome
@@ -322,25 +348,6 @@ items:
     sudo: true
     setup: Sign in · pick the sync folder
 
-  - id: orbstack
-    name: OrbStack
-    emoji: 🟣
-    section: apps
-    brew_cask: orbstack
-    app: OrbStack.app
-    note: Fast, light Docker Desktop replacement (containers + Linux VMs). Pick one of Docker Desktop / OrbStack.
-    setup: Choose Docker / Linux · migrate from Docker Desktop if asked
-
-  - id: orca
-    name: Orca
-    emoji: 🐋
-    section: apps
-    brew_tap: stablyai/orca
-    brew_cask: stablyai/orca/orca
-    app: Orca.app
-    note: Third-party tap (stablyai/orca).
-    setup: Sign in
-
   - id: rectangle-pro
     name: Rectangle Pro
     emoji: 🪟
@@ -349,14 +356,6 @@ items:
     app: Rectangle Pro.app
     note: Free trial / $10 — best window manager.
     setup: Grant Accessibility · activate your license
-
-  - id: sublime-text
-    name: Sublime Text
-    emoji: 🟧
-    section: apps
-    brew_cask: sublime-text
-    app: Sublime Text.app
-    note: Fast text editor.
 
   - id: teamviewer
     name: TeamViewer
@@ -377,13 +376,6 @@ items:
     app: TrackWeight.app
     note: Third-party tap (krishkrosh/apps).
 
-  - id: warp
-    name: Warp
-    emoji: ⚡
-    section: apps
-    brew_cask: warp
-    app: Warp.app
-    setup: Sign in · import your settings
 
   # ───────────────────────── 🔗 Links ─────────────────────────
   - id: alfred-workflows
