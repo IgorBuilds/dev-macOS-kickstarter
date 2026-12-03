@@ -24,6 +24,23 @@ export class ConfigError extends Error {
 }
 
 const ID_RE = /^[a-z0-9-]+$/;
+const DEFAULTS_TYPES = ['bool', 'int', 'string'];
+
+const sq = (v) => `'${String(v).replace(/'/g, `'\\''`)}'`;
+
+/** `defaults:` rows → [check, install]. Row = [domain, key, type, value, 'currentHost'?]. */
+function expandDefaults(rows, restart) {
+  const checks = [], writes = [];
+  for (const [domain, key, type, value, scope] of rows) {
+    const host = scope === 'currentHost' ? ' -currentHost' : '';
+    const expected = type === 'bool' ? (value ? '1' : '0') : String(value);
+    const literal = type === 'string' ? sq(value) : String(value);
+    checks.push(`[ "$(defaults${host} read ${domain} ${key} 2>/dev/null)" = "${expected}" ]`);
+    writes.push(`defaults${host} write ${domain} ${key} -${type} ${literal}`);
+  }
+  const kill = restart?.length ? ` && { killall ${restart.join(' ')} 2>/dev/null; true; }` : '';
+  return [checks.join(' && '), writes.join(' && ') + kill];
+}
 const BUILTINS = ['zshrc', 'zprofile'];
 
 /** Expand YAML shorthands (brew, brew_cask, brew_tap, mas) into a normalized Item. */
@@ -51,6 +68,9 @@ export function expandItem(raw) {
     versionCmd = `mas list | grep "^${raw.mas} "`;
     sudo = raw.sudo ?? true;
     needs.add('mas');
+  }
+  if (Array.isArray(raw.defaults) && raw.defaults.length) {
+    [check, install] = expandDefaults(raw.defaults, raw.restart);
   }
   if (raw.brew_tap) {
     // Homebrew 7 refuses to load untrusted third-party taps; trust only this one cask/formula.
@@ -118,6 +138,10 @@ export function parseConfig(yamlText) {
     seen.add(raw.id);
     if (!sectionIds.has(raw.section)) problems.push(`item ${label}: unknown section "${raw.section}"`);
     if (raw.builtin != null && !BUILTINS.includes(raw.builtin)) problems.push(`item ${label}: unknown builtin "${raw.builtin}"`);
+    for (const row of Array.isArray(raw.defaults) ? raw.defaults : []) {
+      if (!Array.isArray(row) || row.length < 4) problems.push(`item ${label}: defaults rows are [domain, key, type, value]`);
+      else if (!DEFAULTS_TYPES.includes(row[2])) problems.push(`item ${label}: unsupported defaults type "${row[2]}" (use bool, int or string)`);
+    }
     const item = expandItem(raw);
     if (item.kind === 'shell' && !item.install) problems.push(`item ${label} has nothing to do (no install, links or builtin)`);
     for (const l of item.links) if (!/^https?:\/\//.test(l.url)) problems.push(`item ${label}: link "${l.name}" has invalid url`);

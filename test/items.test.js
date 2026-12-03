@@ -119,3 +119,63 @@ test('AltTab on ⌘Tab: macOS item after AltTab, sets its hold key to ⌘ and re
   assert.match(i.install, /defaults write com\.lwouis\.alt-tab-macos holdShortcut '<dict><key>secureData<\/key><data>[A-Za-z0-9+/=]+<\/data><key>string<\/key><string>⌘<\/string><\/dict>'/);
   assert.match(i.install, /open -a AltTab/);
 });
+
+import { readFileSync as readF } from 'node:fs';
+
+test('ni and eas-cli install globally with pnpm (outside nvm), with Node + PNPM_HOME available', () => {
+  for (const [id, pkg, bin] of [['ni', '@antfu/ni', 'ni'], ['eas-cli', 'eas-cli', 'eas']]) {
+    const i = config.items.find((x) => x.id === id);
+    assert.ok(i.needs.includes('pnpm') && i.needs.includes('nvm'), id);
+    assert.match(i.install, new RegExp(`pnpm add -g ${pkg.replace('/', '\\/')}$`), id);
+    assert.doesNotMatch(i.install, /npm i -g/, id);
+    for (const s of [i.install, i.check]) assert.match(s, /export PNPM_HOME="\$HOME\/Library\/pnpm"/, id);
+    assert.match(i.check, new RegExp(`command -v ${bin} `), id);
+  }
+});
+
+test('~/.nirc item makes ni default to pnpm', () => {
+  const i = config.items.find((x) => x.id === 'nirc');
+  assert.ok(i, 'missing nirc');
+  assert.ok(i.needs.includes('ni'));
+  assert.match(i.install, /defaultAgent=pnpm/);
+  assert.match(i.install, /globalAgent=pnpm/);
+  assert.match(i.check, /defaultAgent=pnpm/);
+});
+
+test('.zshrc block puts pnpm global bin on PATH; zshrc needs pnpm', () => {
+  const body = readF(new URL('../files/zshrc-block.zsh', import.meta.url), 'utf8');
+  assert.match(body, /export PNPM_HOME="\$HOME\/Library\/pnpm"/);
+  assert.match(body, /export PATH="\$PNPM_HOME:\$PATH"/);
+  assert.ok(config.items.find((x) => x.id === 'zshrc').needs.includes('pnpm'));
+});
+
+test('owner macOS preference groups exist as defaults items', () => {
+  for (const id of ['key-repeat', 'appearance-files', 'swipe-back-off', 'dock', 'separate-spaces-off', 'finder', 'window-tiling-off', 'menu-bar'])
+    { const i = config.items.find((x) => x.id === id); assert.ok(i, `missing ${id}`); assert.equal(i.section, 'macos', id); assert.ok(i.check && i.install, id); }
+});
+
+test('ArtCraft Launcher via cask; OmniNotch via its website (no cask)', () => {
+  const a = config.items.find((x) => x.id === 'artcraft-launcher');
+  assert.equal(a.install, 'brew install --cask artcraft-launcher');
+  assert.deepEqual(a.app, ['ArtCraft Launcher.app']);
+  const o = config.items.find((x) => x.id === 'omninotch');
+  assert.equal(o.kind, 'links');
+  assert.equal(o.section, 'apps');
+  assert.deepEqual(o.links.map((l) => l.url), ['https://omninotch.app/']);
+  assert.deepEqual(o.app, ['OmniNotch.app']);
+});
+
+test('Spotify, Calendr, WhatsApp, Telegram, Tailscale via official casks', () => {
+  const want = { spotify: ['spotify', 'Spotify.app'], calendr: ['calendr', 'Calendr.app'], whatsapp: ['whatsapp', 'WhatsApp.app'], telegram: ['telegram', 'Telegram.app'], tailscale: ['tailscale-app', 'Tailscale.app'] };
+  for (const [id, [cask, app]] of Object.entries(want)) {
+    const i = config.items.find((x) => x.id === id);
+    assert.ok(i, `missing ${id}`);
+    assert.equal(i.section, 'apps', id);
+    assert.equal(i.install, `brew install --cask ${cask}`, id);
+    assert.deepEqual(i.app, [app], id);
+  }
+  // .pkg installer → asks for the admin password → own window
+  const t = config.items.find((x) => x.id === 'tailscale');
+  assert.equal(t.sudo, true);
+  assert.equal(t.window, true);
+});

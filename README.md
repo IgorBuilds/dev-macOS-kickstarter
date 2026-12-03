@@ -83,6 +83,19 @@ Edit [`items.yaml`](items.yaml). A brew cask app:
     app: Raycast.app        # also counts as installed if this exists in /Applications
 ```
 
+macOS preferences (check + `defaults write` generated):
+
+```yaml
+  - id: dock
+    name: Dock
+    emoji: 🚢
+    section: macos
+    defaults:
+      - [com.apple.dock, autohide, bool, true]
+      - [com.apple.dock, orientation, string, left]
+    restart: [Dock]
+```
+
 Something custom:
 
 ```yaml
@@ -94,7 +107,7 @@ Something custom:
     install: defaults write com.apple.dock autohide -bool true && killall Dock
 ```
 
-Shorthands: `brew`, `brew_cask`, `brew_tap`, `mas` (App Store id), `links`, `builtin` (`zshrc`/`zprofile`).
+Shorthands: `brew`, `brew_cask`, `brew_tap`, `mas` (App Store id), `links`, `builtin` (`zshrc`/`zprofile`), `defaults` (+ `restart`).
 Raw: `check`, `install`, `after`. Extras: `app`, `needs`, `window`, `sudo`, `note`, `browser`, `version`.
 The header of `items.yaml` documents each one.
 

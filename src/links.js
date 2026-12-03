@@ -28,6 +28,16 @@ export async function runLinksItem(item, { state, prompts, open = openUrl, dryRu
     const opened = [...item.links].sort(byName).filter((l) => !known[l.url]).map((l) => l.url);
     return { status: 'planned', opened, confirmed: [] };
   }
+  if (item.links.length === 1) {
+    const [only] = item.links;
+    await open(only.url, item.browser);
+    const yes = await ask(prompts, { type: 'confirm', message: `Did you install ${item.name}?`, initial: true });
+    if (yes) {
+      const entry = (state.items[item.id] ??= { status: 'confirmed', lastRun: now.toISOString() });
+      entry.links = { ...(entry.links ?? {}), [only.url]: { confirmedAt: now.toISOString() } };
+    }
+    return { status: yes ? 'confirmed' : 'skipped', opened: [only.url], confirmed: yes ? [only.url] : [] };
+  }
   const opened = (await ask(prompts, {
     type: 'multiselect',
     message: `Which ${item.name} do you want to open?`,

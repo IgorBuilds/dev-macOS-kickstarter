@@ -111,3 +111,36 @@ test('sudo items run in their own window by default', () => {
   assert.equal(expandItem({ id: 'm', name: 'M', section: 'apps', mas: 1 }).window, true);
   assert.equal(expandItem({ id: 'n', name: 'N', section: 'apps', mas: 1, window: false }).window, false);
 });
+
+test('defaults shorthand generates check + install (+ restart)', () => {
+  const i = expandItem({
+    id: 'dock', name: 'Dock', section: 'macos',
+    defaults: [
+      ['com.apple.dock', 'autohide', 'bool', true],
+      ['com.apple.dock', 'orientation', 'string', 'left'],
+      ['NSGlobalDomain', 'KeyRepeat', 'int', 2],
+      ['com.apple.controlcenter', 'Sound', 'int', 18, 'currentHost'],
+    ],
+    restart: ['Dock'],
+  });
+  assert.equal(i.kind, 'shell');
+  assert.equal(i.check, [
+    `[ "$(defaults read com.apple.dock autohide 2>/dev/null)" = "1" ]`,
+    `[ "$(defaults read com.apple.dock orientation 2>/dev/null)" = "left" ]`,
+    `[ "$(defaults read NSGlobalDomain KeyRepeat 2>/dev/null)" = "2" ]`,
+    `[ "$(defaults -currentHost read com.apple.controlcenter Sound 2>/dev/null)" = "18" ]`,
+  ].join(' && '));
+  assert.equal(i.install, [
+    `defaults write com.apple.dock autohide -bool true`,
+    `defaults write com.apple.dock orientation -string 'left'`,
+    `defaults write NSGlobalDomain KeyRepeat -int 2`,
+    `defaults -currentHost write com.apple.controlcenter Sound -int 18`,
+  ].join(' && ') + ` && { killall Dock 2>/dev/null; true; }`);
+});
+
+test('defaults shorthand: bool false reads as 0; bad type is a config problem', () => {
+  const i = expandItem({ id: 'a', name: 'A', section: 'macos', defaults: [['d', 'k', 'bool', false]] });
+  assert.match(i.check, /= "0" \]/);
+  assert.match(i.install, /-bool false/);
+  assert.throws(() => parseConfig(`sections: [{id: macos, title: M}]\nitems:\n  - {id: a, name: A, section: macos, defaults: [[d, k, float, 1]]}`), /unsupported defaults type "float"/);
+});
