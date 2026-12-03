@@ -207,22 +207,6 @@ items:
     note: Fast, light Docker Desktop replacement (containers + Linux VMs). Pick one of Docker Desktop / OrbStack.
     setup: Choose Docker / Linux · migrate from Docker Desktop if asked
 
-  - id: warp
-    name: Warp
-    emoji: ⚡
-    section: apps
-    brew_cask: warp
-    app: Warp.app
-    setup: Sign in · import your settings
-
-  - id: sublime-text
-    name: Sublime Text
-    emoji: 🟧
-    section: apps
-    brew_cask: sublime-text
-    app: Sublime Text.app
-    note: Fast text editor.
-
 
   # ───────────────────────── 📱 Mobile ─────────────────────────
   - id: android-studio
