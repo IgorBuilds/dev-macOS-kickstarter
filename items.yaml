@@ -262,15 +262,6 @@ items:
     note: Installer/updater for the Craft app suite (getartcraft.com).
     setup: Install the Craft apps you want from the launcher
 
-  - id: alfred
-    name: Alfred
-    emoji: 🎩
-    section: apps
-    brew_cask: alfred
-    app: ["Alfred 6.app", "Alfred 5.app"]
-    note: Buy the Powerpack to use workflows (https://www.alfredapp.com/shop/).
-    setup: Set hotkey ⌘Space · enter your Powerpack license · turn on Clipboard History
-
   - id: alt-tab
     name: AltTab
     emoji: 🔀
@@ -352,6 +343,13 @@ items:
     note: Paid ($5) — menubar mic mute toggle with a hotkey.
     setup: Set the mute hotkey · allow Microphone
 
+  - id: mole
+    name: Mole
+    emoji: 🧹
+    section: apps
+    brew: mole
+    note: Free open-source CLI to deep clean, uninstall apps, optimize, analyze disk and monitor your Mac. Run `mo`.
+
   - id: omninotch
     name: OmniNotch
     emoji: 🔲
@@ -370,6 +368,15 @@ items:
     sudo: true
     setup: Sign in · pick the sync folder
 
+  - id: raycast
+    name: Raycast
+    emoji: 🚀
+    section: apps
+    brew_cask: raycast
+    app: Raycast.app
+    note: Launcher (replaces Alfred) — clipboard history, snippets, window management and the extension store are free.
+    setup: Set hotkey ⌘Space · sign in to sync settings · turn on Clipboard History
+
   - id: rectangle-pro
     name: Rectangle Pro
     emoji: 🪟
@@ -386,6 +393,15 @@ items:
     brew_cask: spotify
     app: Spotify.app
     setup: Sign in
+
+  - id: stremio
+    name: Stremio
+    emoji: 🍿
+    section: apps
+    brew_cask: stremio
+    app: Stremio.app
+    note: Media center for movies & series — content comes from add-ons.
+    setup: Sign in to sync your library and add-ons
 
   - id: sublime-text
     name: Sublime Text
@@ -451,25 +467,6 @@ items:
 
 
   # ───────────────────────── 🔗 Links ─────────────────────────
-  - id: alfred-workflows
-    name: Alfred workflows
-    emoji: 🎩
-    section: links
-    needs: [alfred]
-    note: Needs the Alfred Powerpack.
-    links:
-      - { name: atop, url: "https://alfred.app/workflows/chrisgrieser/atop/" }
-      - { name: Browser Tabs, url: "https://alfred.app/workflows/epilande/browser-tabs/" }
-      - { name: Calculate Anything, url: "https://alfred.app/workflows/biatidigital/calculate-anything/" }
-      - { name: Default App, url: "https://alfred.app/workflows/acidham/default-app/" }
-      - { name: Download Media, url: "https://alfred.app/workflows/vitor/download-media/" }
-      - { name: Google Translate, url: "https://github.com/xfslove/alfred-google-translate" }
-      - { name: JetBrains Open Project, url: "https://github.com/bchatard/alfred-jetbrains" }
-      - { name: Menu Bar Search, url: "https://alfred.app/workflows/benziahamed/menu-bar-search/" }
-      - { name: NPM, url: "https://github.com/willfarrell/alfred-pkgman-workflow" }
-      - { name: Open Conference URL, url: "https://alfred.app/workflows/caleb531/open-conference-url/" }
-      - { name: Say, url: "https://github.com/BaksiLi/AlfredWorkflows/tree/master/Index/say-workflow" }
-
   - id: chrome-extensions
     name: Chrome extensions
     emoji: 🧩
@@ -497,16 +494,16 @@ items:
     note: Tab moves focus between all controls. Annoyingly OFF by default.
 
   - id: spotlight-shortcut
-    name: Free ⌘Space for Alfred
+    name: Free ⌘Space for Raycast
     emoji: 🔍
     section: macos
-    needs: [alfred]
+    needs: [raycast]
     check: '[ "$(/usr/libexec/PlistBuddy -c "Print :AppleSymbolicHotKeys:64:enabled" ~/Library/Preferences/com.apple.symbolichotkeys.plist 2>/dev/null)" = false ]'
     install: >-
       defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add 64
       "<dict><key>enabled</key><false/><key>value</key><dict><key>parameters</key><array><integer>32</integer><integer>49</integer><integer>1048576</integer></array><key>type</key><string>standard</string></dict></dict>"
       && /System/Library/PrivateFrameworks/SystemAdministration.framework/Resources/activateSettings -u
-    note: Turns off Spotlight's ⌘Space so Alfred can use it — pick ⌘Space when Alfred asks for its hotkey.
+    note: Turns off Spotlight's ⌘Space so Raycast can use it — pick ⌘Space when Raycast asks for its hotkey.
 
   - id: alttab-cmd-tab
     name: AltTab on ⌘Tab

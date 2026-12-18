@@ -15,23 +15,22 @@ test('sections in order', () => {
 });
 
 test('required items present', () => {
-  for (const id of 'homebrew git mas starship zsh-autosuggestions nvm ni zshrc zprofile claude-code codex claude codex-app google-chrome xcode alfred-workflows chrome-extensions keyboard-navigation chrome-swipe'.split(' ')) {
+  for (const id of 'homebrew git mas starship zsh-autosuggestions nvm ni zshrc zprofile claude-code codex claude codex-app google-chrome xcode raycast chrome-extensions keyboard-navigation chrome-swipe'.split(' ')) {
     assert.ok(ids.has(id), `missing ${id}`);
   }
 });
 
 test('removed items absent', () => {
-  for (const id of 'bartender vscode slack figma webstorm macgpt oh-my-zsh spaceship open-chrome-profile'.split(' ')) {
+  for (const id of 'bartender vscode slack figma webstorm macgpt oh-my-zsh spaceship open-chrome-profile alfred alfred-workflows docker-desktop'.split(' ')) {
     assert.ok(!ids.has(id), `should not have ${id}`);
   }
 });
 
-test('every app in apps section has an app bundle name', () => {
-  for (const i of config.items.filter((x) => x.section === 'apps')) assert.ok(i.app?.length, `${i.id} lacks app`);
+test('every app in apps section has an app bundle name (CLI formulas excepted)', () => {
+  for (const i of config.items.filter((x) => x.section === 'apps' && !/^brew install (?!--cask)/.test(x.install ?? ''))) assert.ok(i.app?.length, `${i.id} lacks app`);
 });
 
-test('alfred workflows has 11 links, chrome extensions open in Chrome', () => {
-  assert.equal(config.items.find((i) => i.id === 'alfred-workflows').links.length, 11);
+test('chrome extensions open in Chrome', () => {
   const ext = config.items.find((i) => i.id === 'chrome-extensions');
   assert.equal(ext.browser, 'Google Chrome');
   assert.ok(ext.needs.includes('google-chrome'));
@@ -39,7 +38,7 @@ test('alfred workflows has 11 links, chrome extensions open in Chrome', () => {
 
 test('window items include homebrew, nvm, xcode and every sudo item', () => {
   const w = new Set(config.items.filter((i) => i.window).map((i) => i.id));
-  for (const id of ['homebrew', 'nvm', 'xcode', 'teamviewer', 'onedrive', 'docker-desktop']) assert.ok(w.has(id), id);
+  for (const id of ['homebrew', 'nvm', 'xcode', 'teamviewer', 'onedrive', 'tailscale']) assert.ok(w.has(id), id);
   for (const i of config.items) if (i.sudo) assert.ok(i.window, i.id);
 });
 
@@ -77,11 +76,11 @@ test('bun and deno also count as installed when already on PATH (official instal
   for (const id of ['bun', 'deno']) assert.match(config.items.find((i) => i.id === id).check, new RegExp(`\\|\\| command -v ${id}`));
 });
 
-test('free ⌘Space for Alfred: macOS item after Alfred, disables Spotlight hotkey 64 and applies it live', () => {
+test('free ⌘Space for Raycast: macOS item after Raycast, disables Spotlight hotkey 64 and applies it live', () => {
   const i = config.items.find((x) => x.id === 'spotlight-shortcut');
   assert.ok(i, 'missing spotlight-shortcut');
   assert.equal(i.section, 'macos');
-  assert.ok(i.needs.includes('alfred'));
+  assert.ok(i.needs.includes('raycast'));
   assert.match(i.check, /AppleSymbolicHotKeys:64:enabled/);
   assert.match(i.install, /-dict-add 64 .*<false\/>/);
   assert.match(i.install, /<integer>32<\/integer><integer>49<\/integer><integer>1048576<\/integer>/);
@@ -91,7 +90,7 @@ test('free ⌘Space for Alfred: macOS item after Alfred, disables Spotlight hotk
 test('OrbStack app via official cask', () => {
   const i = config.items.find((x) => x.id === 'orbstack');
   assert.ok(i, 'missing orbstack');
-  assert.equal(i.section, 'apps');
+  assert.equal(i.section, 'dev');
   assert.equal(i.install, 'brew install --cask orbstack');
   assert.deepEqual(i.app, ['OrbStack.app']);
 });
@@ -106,8 +105,8 @@ test('Sublime Text app via official cask', () => {
 
 test('heavy apps start unticked in the open-apps step; tips exist for key apps', () => {
   const by = (id) => config.items.find((i) => i.id === id);
-  for (const id of ['xcode', 'android-studio', 'docker-desktop']) assert.equal(by(id).heavy, true, id);
-  for (const id of ['alfred', 'alt-tab', 'rectangle-pro', 'cleanshot']) assert.ok(by(id).setup, id);
+  for (const id of ['xcode', 'android-studio']) assert.equal(by(id).heavy, true, id);
+  for (const id of ['raycast', 'alt-tab', 'rectangle-pro', 'cleanshot']) assert.ok(by(id).setup, id);
 });
 
 test('AltTab on ⌘Tab: macOS item after AltTab, sets its hold key to ⌘ and restarts it', () => {
@@ -178,4 +177,28 @@ test('Spotify, Calendr, WhatsApp, Telegram, Tailscale via official casks', () =>
   const t = config.items.find((x) => x.id === 'tailscale');
   assert.equal(t.sudo, true);
   assert.equal(t.window, true);
+});
+
+test('Raycast replaces Alfred (official cask, owns ⌘Space)', () => {
+  const i = config.items.find((x) => x.id === 'raycast');
+  assert.equal(i.section, 'apps');
+  assert.equal(i.install, 'brew install --cask raycast');
+  assert.deepEqual(i.app, ['Raycast.app']);
+  assert.match(i.setup, /⌘Space/);
+  assert.ok(!config.items.some((x) => x.needs?.includes('alfred')));
+});
+
+test('Mole CLI via Homebrew formula, listed under Apps', () => {
+  const i = config.items.find((x) => x.id === 'mole');
+  assert.ok(i, 'missing mole');
+  assert.equal(i.section, 'apps');
+  assert.equal(i.install, 'brew install mole');
+});
+
+test('Stremio app via official cask', () => {
+  const i = config.items.find((x) => x.id === 'stremio');
+  assert.ok(i, 'missing stremio');
+  assert.equal(i.section, 'apps');
+  assert.equal(i.install, 'brew install --cask stremio');
+  assert.deepEqual(i.app, ['Stremio.app']);
 });
